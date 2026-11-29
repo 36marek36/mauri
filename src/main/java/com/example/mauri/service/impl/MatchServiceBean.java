@@ -151,7 +151,11 @@ public class MatchServiceBean implements MatchService {
             playerRatingService.updateRatingsAfterMatch(savedMatch.getId());
         }
 
-        matchActivityService.createActivity(savedMatch.getId());
+        // Aktivitu vytvoríme okamžite iba pri ligových zápasoch.
+        // Priateľské zápasy čakajú na schválenie.
+        if (savedMatch.getMatchCategory() == MatchCategory.LEAGUE) {
+            matchActivityService.createActivity(savedMatch.getId());
+        }
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
@@ -356,7 +360,36 @@ public class MatchServiceBean implements MatchService {
 
         matchActivityService.createActivity(savedMatch.getId());
 
+        log.info("Result approved for match '{}', status={}",
+                savedMatch.getId(), savedMatch.getStatus());
+
         return savedMatch;
+    }
+
+    @Override
+    @Transactional
+    public void rejectResult(String matchId) {
+        Match match = matchRepository.findById(matchId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No Match found with id: " + matchId));
+
+        if (match.getStatus() != MatchStatus.PENDING_APPROVAL) {
+            throw new IllegalStateException(
+                    "Match is not waiting for approval.");
+        }
+
+        deleteMatch(matchId);
+
+        log.info("Result rejected and match '{}' deleted.", matchId);
+
+    }
+
+    @Override
+    public List<MatchResponseDTO> getCreatedMatchesByLeagueId(String leagueId, MatchType matchType) {
+        return matchRepository.findByLeagueIdAndStatusAndMatchTypeOrderByRoundNumberAsc(leagueId,MatchStatus.CREATED, matchType)
+                .stream()
+                .map(matchMapper::mapMatchToDTO)
+                .collect(Collectors.toList());
     }
 
     private List<String> getActiveSeasonLeagueIds() {

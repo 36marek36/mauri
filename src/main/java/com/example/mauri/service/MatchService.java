@@ -41,4 +41,8 @@ public interface MatchService {
     Page<MatchResponseDTO> getFriendlyMatches(MatchType matchType,int page,int size);
 
     Match approveResult(String matchId);
+
+    void rejectResult(String matchId);
+
+    List<MatchResponseDTO> getCreatedMatchesByLeagueId(String leagueId, MatchType matchType);
 }

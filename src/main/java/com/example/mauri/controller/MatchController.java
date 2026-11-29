@@ -75,6 +75,16 @@ public class MatchController {
         return ResponseEntity.ok(matches);
     }
 
+    @GetMapping("/{leagueId}/created")
+    public ResponseEntity<List<MatchResponseDTO>> getCreatedMatchesByLeagueId(
+            @PathVariable String leagueId,
+            @RequestParam MatchType matchType
+    ) {
+        return ResponseEntity.ok(
+                matchService.getCreatedMatchesByLeagueId(leagueId, matchType)
+        );
+    }
+
     @PostMapping("/create")
     public ResponseEntity<MatchResponseDTO> createMatch(@RequestBody CreateMatchDTO createMatchDTO) {
         MatchResponseDTO created = matchService.createMatch(createMatchDTO);
@@ -109,6 +119,12 @@ public class MatchController {
     @PatchMapping("/{matchId}/approve")
     public Match approveResult(@PathVariable String matchId) {
         return matchService.approveResult(matchId);
+    }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{matchId}/reject")
+    public void rejectResult(@PathVariable String matchId) {
+        matchService.rejectResult(matchId);
     }
 
     @PatchMapping("/{leagueId}/recalculate-league")
