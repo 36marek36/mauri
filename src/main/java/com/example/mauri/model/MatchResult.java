@@ -23,6 +23,8 @@ public class MatchResult {
     private Integer points1;
     private Integer points2;
 
+    private String submittedBy;
+
     @ElementCollection
     @CollectionTable(name = "match_set_scores", joinColumns = @JoinColumn(name = "match_id"))
     private List<SetScore> setScores=new ArrayList<>();
