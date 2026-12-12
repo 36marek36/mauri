@@ -186,13 +186,13 @@ public class MatchScheduleServiceBean implements MatchScheduleService {
     @Scheduled(cron = "0 0 0 * * *", zone = "Europe/Bratislava")
     @Transactional
     public void cleanUpSchedules() {
-        log.info("Deleting expired match schedules...");
+        log.info("Starting cleanup of expired match schedules...");
 
         LocalDate today = LocalDate.now(ZoneId.of("Europe/Bratislava"));
 
-        matchScheduleRepository.deleteByScheduledDateLessThanEqual(today);
+        long deleted = matchScheduleRepository.deleteByScheduledDateLessThanEqual(today);
 
-        log.info("Expired match schedules deleted up to date '{}'.", today);
+        log.info("Cleanup of expired match schedules completed. Deleted {} records up to date '{}'.", deleted, today);
 
     }
 

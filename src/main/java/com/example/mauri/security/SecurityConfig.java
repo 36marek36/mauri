@@ -56,6 +56,7 @@ public class SecurityConfig {
                         .requestMatchers("/rest/seasons/**").permitAll()
                         .requestMatchers("/rest/match-activities/recent").permitAll()
                         .requestMatchers("/rest/volleyball/**").permitAll()
+                        .requestMatchers("/rest/availability/**").permitAll()
                         .requestMatchers("/rest/players/without-user").hasRole("ADMIN")
                         .requestMatchers("/rest/players/").permitAll()
                         .requestMatchers("/rest/player_rating/**").permitAll()
