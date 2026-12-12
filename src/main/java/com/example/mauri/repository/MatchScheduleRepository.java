@@ -39,5 +39,5 @@ public interface MatchScheduleRepository extends JpaRepository<MatchSchedule, St
             LocalDate date
     );
 
-    void deleteByScheduledDateLessThanEqual(LocalDate scheduledDate);
+    long deleteByScheduledDateLessThanEqual(LocalDate scheduledDate);
 }

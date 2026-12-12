@@ -128,16 +128,13 @@ public class MatchActivityServiceBean implements MatchActivityService {
     @Scheduled(cron = "0 0 2 * * *", zone = "Europe/Bratislava")
     @Transactional
     public void cleanupOldActivities() {
-        log.info("Deleting old activities...");
+        log.info("Starting cleanup of old activities...");
 
-        Instant limit =
-                Instant.now().minus(6, ChronoUnit.DAYS);
+        Instant limit = Instant.now().minus(6, ChronoUnit.DAYS);
 
-        long deleted =
-                matchActivityRepository
-                        .deleteByCreatedAtBefore(limit);
+        long deleted = matchActivityRepository.deleteByCreatedAtBefore(limit);
 
-        log.info("Deleted {} old activities", deleted);
+        log.info("Cleanup of old activities completed. Deleted {} records.", deleted);
     }
 
     @Override
