@@ -66,25 +66,35 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Object> handleInvalidOldPassword(InvalidOldPasswordException ex, WebRequest request) {
         return buildException(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
+
     @ExceptionHandler(UsernameAlreadyExistsException.class)
     public ResponseEntity<Object> handleUsernameExists(UsernameAlreadyExistsException ex) {
         return buildException(HttpStatus.CONFLICT, ex.getMessage());
     }
+
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<Object> handleInvalidCredentials(InvalidCredentialsException ex) {
         return buildException(HttpStatus.UNAUTHORIZED, ex.getMessage());
     }
+
     @ExceptionHandler(InvalidMatchResultException.class)
     public ResponseEntity<Object> handleInvalidMatchResultException(InvalidMatchResultException ex) {
         return buildException(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException ex) {
         return buildException(HttpStatus.BAD_REQUEST, "Neplatný vstup.");
     }
+
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Object> handleAccessDenied(AccessDeniedException ex) {
         return buildException(HttpStatus.FORBIDDEN, ex.getMessage());
+    }
+
+    @ExceptionHandler(ExcelExportException.class)
+    public ResponseEntity<Object> handleExcelExportException(ExcelExportException ex) {
+        return buildException(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
     }
 
     private ResponseEntity<Object> buildException(HttpStatus status, String message) {
