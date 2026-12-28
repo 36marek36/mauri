@@ -5,12 +5,15 @@ import com.example.mauri.enums.MatchType;
 import com.example.mauri.model.Match;
 import com.example.mauri.model.dto.create.CreateMatchDTO;
 import com.example.mauri.model.MatchResult;
+import com.example.mauri.model.dto.request.ExcelExportDTO;
 import com.example.mauri.model.dto.response.MatchResponseDTO;
+import com.example.mauri.service.MatchExportService;
 import com.example.mauri.service.MatchService;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,10 +23,10 @@ import java.util.Map;
 @RestController
 @RequestMapping("/rest/matches")
 @RequiredArgsConstructor
-@Slf4j
 public class MatchController {
 
     private final MatchService matchService;
+    private final MatchExportService matchExportService;
 
 
     @GetMapping("/")
@@ -82,6 +85,47 @@ public class MatchController {
         return ResponseEntity.ok(
                 matchService.getCreatedMatchesByLeagueId(leagueId, matchType)
         );
+    }
+    @GetMapping("/{leagueId}/export")
+    public ResponseEntity<byte[]> exportMatches(
+            @PathVariable String leagueId,
+            @RequestParam List<MatchStatus> statuses,
+            @RequestParam MatchType matchType
+    ) {
+        ExcelExportDTO export = matchExportService.exportMatches(
+                leagueId,
+                statuses,
+                matchType
+        );
+
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + export.getFileName() + "\""
+                )
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ))
+                .body(export.getContent());
+    }
+
+    @GetMapping("/season/{seasonId}/export")
+    public ResponseEntity<byte[]> exportSeasonMatches(
+            @PathVariable String seasonId
+    ) {
+
+        ExcelExportDTO export =
+                matchExportService.exportSeasonMatches(seasonId);
+
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        "attachment; filename=\"" + export.getFileName() + "\""
+                )
+                .contentType(MediaType.parseMediaType(
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ))
+                .body(export.getContent());
     }
 
     @PostMapping("/create")

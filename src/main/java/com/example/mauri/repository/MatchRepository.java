@@ -62,6 +62,12 @@ public interface MatchRepository extends JpaRepository<Match, String> {
             MatchType matchType
     );
 
+    List<Match> findByLeagueIdAndStatusInAndMatchTypeOrderByRoundNumberAsc(
+            String leagueId,
+            List<MatchStatus> statuses,
+            MatchType matchType
+    );
+
     List<Match> findByMatchCategoryIsNullAndLeagueIdIsNotNull();
 
     Page<Match> findByMatchCategoryAndMatchTypeOrderByCreatedAtDesc(MatchCategory matchCategory, MatchType matchType, Pageable pageable);
