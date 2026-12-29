@@ -86,46 +86,24 @@ public class MatchController {
                 matchService.getCreatedMatchesByLeagueId(leagueId, matchType)
         );
     }
+
     @GetMapping("/{leagueId}/export")
     public ResponseEntity<byte[]> exportMatches(
             @PathVariable String leagueId,
             @RequestParam List<MatchStatus> statuses,
-            @RequestParam MatchType matchType
-    ) {
-        ExcelExportDTO export = matchExportService.exportMatches(
-                leagueId,
-                statuses,
-                matchType
-        );
+            @RequestParam MatchType matchType) {
 
-        return ResponseEntity.ok()
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"" + export.getFileName() + "\""
-                )
-                .contentType(MediaType.parseMediaType(
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                ))
-                .body(export.getContent());
+        ExcelExportDTO export = matchExportService.exportMatches(leagueId, statuses, matchType);
+
+        return createExcelResponse(export);
     }
 
     @GetMapping("/season/{seasonId}/export")
-    public ResponseEntity<byte[]> exportSeasonMatches(
-            @PathVariable String seasonId
-    ) {
+    public ResponseEntity<byte[]> exportSeasonMatches(@PathVariable String seasonId) {
 
-        ExcelExportDTO export =
-                matchExportService.exportSeasonMatches(seasonId);
+        ExcelExportDTO export = matchExportService.exportSeasonMatches(seasonId);
 
-        return ResponseEntity.ok()
-                .header(
-                        HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"" + export.getFileName() + "\""
-                )
-                .contentType(MediaType.parseMediaType(
-                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                ))
-                .body(export.getContent());
+        return createExcelResponse(export);
     }
 
     @PostMapping("/create")
@@ -178,6 +156,14 @@ public class MatchController {
     public ResponseEntity<String> migrateMatchCategory() {
         int count = matchService.migrateMatchCategory();
         return ResponseEntity.ok("Match category migrated for " + count + " matches");
+    }
+
+    private ResponseEntity<byte[]> createExcelResponse(ExcelExportDTO export) {
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + export.getFileName() + "\"")
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .contentLength(export.getContent().length)
+                .body(export.getContent());
     }
 
 }

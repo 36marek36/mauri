@@ -27,4 +27,6 @@ public interface VolleyLeagueRepository extends JpaRepository<VolleyLeague, Stri
     List<VolleyLeague> findBySeasonIdInWithTeams(
             @Param("seasonIds") Set<String> seasonIds
     );
+
+    List<VolleyLeague> findAllBySeason_Id(String seasonId);
 }
