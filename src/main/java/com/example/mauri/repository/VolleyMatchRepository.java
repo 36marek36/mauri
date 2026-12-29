@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 
 @Repository
 public interface VolleyMatchRepository extends JpaRepository<VolleyMatch, String> {
@@ -26,4 +27,7 @@ public interface VolleyMatchRepository extends JpaRepository<VolleyMatch, String
     List<VolleyMatch> findByVolleyTeamStatusAndLeagueIds(@Param("teamId") String teamId,
                                                          @Param("status") MatchStatus status,
                                                          @Param("leagueIds") List<String> leagueIds);
+
+    List<VolleyMatch> findByVolleyLeagueIdIn(Set<String> leagueIds);
+
 }
