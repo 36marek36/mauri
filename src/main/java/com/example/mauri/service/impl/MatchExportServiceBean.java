@@ -587,10 +587,7 @@ public class MatchExportServiceBean implements MatchExportService {
         // COLUMN WIDTH
         // =================================================
 
-        sheet.setColumnWidth(0, 8500);
-        sheet.setColumnWidth(1, 8500);
-        sheet.setColumnWidth(2, 5000);
-        sheet.setColumnWidth(3, 4500);
+        configureColumnWidths(sheet, 40, 40, 20, 17);
 
         configureSheet(
                 workbook,
@@ -851,10 +848,7 @@ public class MatchExportServiceBean implements MatchExportService {
         // COLUMN WIDTH
         // =================================================
 
-        sheet.setColumnWidth(0, 7500);
-        sheet.setColumnWidth(1, 7500);
-        sheet.setColumnWidth(2, 11000);
-        sheet.setColumnWidth(3, 4500);
+        configureColumnWidths(sheet, 30, 30, 45, 17);
 
         configureSheet(
                 workbook,
@@ -1264,5 +1258,14 @@ public class MatchExportServiceBean implements MatchExportService {
                 0,
                 lastRowIndex
         );
+    }
+
+    private void configureColumnWidths(
+            Sheet sheet,
+            int... widths
+    ) {
+        for (int i = 0; i < widths.length; i++) {
+            sheet.setColumnWidth(i, widths[i] * 256);
+        }
     }
 }

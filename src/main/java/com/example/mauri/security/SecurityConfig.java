@@ -64,6 +64,7 @@ public class SecurityConfig {
                         .requestMatchers("/rest/users/me/**").authenticated()
                         .requestMatchers("/rest/players/**").authenticated()
                         .requestMatchers("/rest/teams/**").authenticated()
+                        .requestMatchers("/rest/users/").authenticated()
                         .requestMatchers("/rest/users/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
