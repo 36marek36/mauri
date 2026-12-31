@@ -28,7 +28,7 @@ public class UserServiceBean implements UserService {
 
 
     @Override
-    public List<UserResponseDTO> getUsers(){
+    public List<UserResponseDTO> getUsers() {
         return userRepository.findAll().stream()
                 .map(userMapper::mapUserToDTO)
                 .toList();
@@ -46,11 +46,27 @@ public class UserServiceBean implements UserService {
     }
 
     @Override
+    public User getAuthenticatedUserEntity() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        String username = authentication.getName();
+
+        return userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
+    @Override
+    public User getUserById(String userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+    }
+
+    @Override
     public void deleteUser(String userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         Player player = user.getPlayer();
-        if (player!=null) {
+        if (player != null) {
             // najprv odpojiť hráča od používateľa
             user.setPlayer(null);
             userRepository.save(user);
@@ -95,7 +111,7 @@ public class UserServiceBean implements UserService {
     @Override
     public String showDetails(ShowDetailsUpdateDTO showDetailsUpdateDTO) {
         User user = userRepository.findById(showDetailsUpdateDTO.getUserId())
-                .orElseThrow(()-> new ResourceNotFoundException("Používateľ nebol nájdený"));
+                .orElseThrow(() -> new ResourceNotFoundException("Používateľ nebol nájdený"));
 
         user.setShowDetails(showDetailsUpdateDTO.isShowDetails());
         userRepository.save(user);
