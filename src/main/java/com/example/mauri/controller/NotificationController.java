@@ -138,4 +138,14 @@ public class NotificationController {
 
         return ResponseEntity.noContent().build();
     }
+
+    // Vymazať celú konveráciu u oboch
+    @DeleteMapping("/conversations/{otherUserId}")
+    public ResponseEntity<Void> deleteConversation(
+            @PathVariable String otherUserId
+    ) {
+        notificationService.deleteConversation(otherUserId);
+
+        return ResponseEntity.noContent().build();
+    }
 }

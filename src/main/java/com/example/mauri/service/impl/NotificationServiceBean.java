@@ -221,12 +221,11 @@ public class NotificationServiceBean implements NotificationService {
 
             Notification lastMessage = messages.getFirst();
 
-            long unreadCount =
-                    notificationRepository.countBySender_IdAndRecipient_IdAndReadFalseAndTypeIn(
-                            userId,
-                            currentUser.getId(),
-                            messageTypes
-                    );
+            long unreadCount = notificationRepository.countBySender_IdAndRecipient_IdAndReadFalseAndTypeIn(
+                    userId,
+                    currentUser.getId(),
+                    messageTypes
+            );
 
             conversations.add(
                     ConversationResponseDTO.builder()
@@ -239,12 +238,31 @@ public class NotificationServiceBean implements NotificationService {
             );
         }
 
-        conversations.sort(
-                Comparator.comparing(
-                        ConversationResponseDTO::getLastMessageAt
-                ).reversed()
-        );
+        conversations.sort(Comparator.comparing(ConversationResponseDTO::getLastMessageAt).reversed());
 
         return conversations;
+    }
+
+    @Override
+    @Transactional
+    public void deleteConversation(String otherUserId) {
+        User currentUser = userService.getAuthenticatedUserEntity();
+
+        User otherUser = userService.getUserById(otherUserId);
+
+        if (currentUser.getId().equals(otherUser.getId())) {
+            throw new IllegalArgumentException(
+                    "You cannot delete a conversation with yourself"
+            );
+        }
+
+        int deleted = notificationRepository.deleteConversation(
+                currentUser.getId(),
+                otherUser.getId()
+        );
+
+        if (deleted == 0) {
+            throw new ResourceNotFoundException("Conversation not found");
+        }
     }
 }
