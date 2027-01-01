@@ -47,4 +47,6 @@ public interface NotificationService {
     );
 
     List<ConversationResponseDTO> getConversations();
+
+    void deleteConversation(String otherUserId);
 }

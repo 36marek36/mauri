@@ -107,4 +107,23 @@ public interface NotificationRepository extends JpaRepository<Notification, Stri
             String recipientId,
             Pageable pageable
     );
+
+    // Mazanie konverzacie v oboch smeroch
+    @Modifying
+    @Query("""
+    DELETE FROM notifications n
+    WHERE (
+        (n.sender.id = :userId AND n.recipient.id = :otherUserId)
+        OR
+        (n.sender.id = :otherUserId AND n.recipient.id = :userId)
+    )
+    AND n.type IN (
+        com.example.mauri.enums.NotificationType.ADMIN_MESSAGE,
+        com.example.mauri.enums.NotificationType.USER_MESSAGE
+    )
+""")
+    int deleteConversation(
+            @Param("userId") String userId,
+            @Param("otherUserId") String otherUserId
+    );
 }
