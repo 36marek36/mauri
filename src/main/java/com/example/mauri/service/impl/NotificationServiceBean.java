@@ -14,17 +14,21 @@ import com.example.mauri.service.NotificationService;
 import com.example.mauri.service.UserService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class NotificationServiceBean implements NotificationService {
 
     private final NotificationRepository notificationRepository;
@@ -62,6 +66,7 @@ public class NotificationServiceBean implements NotificationService {
     }
 
     @Override
+    @Transactional
     public void sendUserNotification(User sender, User recipient, NotificationType type, SendNotificationDTO request) {
         String title = request.getTitle();
 
@@ -78,13 +83,15 @@ public class NotificationServiceBean implements NotificationService {
             title = title.trim();
         }
 
+        String targetUrl = "/messages?userId=" + sender.getId();
+
         sendNotification(
                 sender,
                 recipient,
                 type,
                 title,
                 request.getMessage(),
-                null,
+                targetUrl,
                 null
         );
     }
@@ -264,5 +271,21 @@ public class NotificationServiceBean implements NotificationService {
         if (deleted == 0) {
             throw new ResourceNotFoundException("Conversation not found");
         }
+    }
+
+    @Override
+    @Scheduled(cron = "0 0 0 * * *", zone = "Europe/Bratislava")
+    @Transactional
+    public void cleanUpNotifications() {
+        log.info("Starting cleanup of old user messages...");
+
+        LocalDateTime expirationDate = LocalDateTime.now(ZoneId.of("Europe/Bratislava")).minusDays(5);
+
+        long deleted = notificationRepository.deleteByTypeAndCreatedAtBefore(
+                NotificationType.USER_MESSAGE,
+                expirationDate
+        );
+
+        log.info("Cleanup of old user messages completed. Deleted {} messages older than '{}'.",deleted,expirationDate);
     }
 }
