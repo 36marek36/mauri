@@ -69,16 +69,17 @@ public class NotificationController {
         return ResponseEntity.ok(notificationService.getConversations());
     }
 
-    // Odoslanie notifikácie – iba ADMIN
+    // Odoslanie administrátorskej správy – iba ADMIN
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/send")
-    public ResponseEntity<Void> sendNotification(@Valid @RequestBody SendNotificationDTO request) {
+    public ResponseEntity<Void> sendAdminNotification(
+            @Valid @RequestBody SendNotificationDTO request) {
 
-        User admin = userService.getAuthenticatedUserEntity();
+        User sender = userService.getAuthenticatedUserEntity();
         User recipient = userService.getUserById(request.getRecipientId());
 
         notificationService.sendUserNotification(
-                admin,
+                sender,
                 recipient,
                 NotificationType.ADMIN_MESSAGE,
                 request
@@ -87,8 +88,11 @@ public class NotificationController {
         return ResponseEntity.ok().build();
     }
 
+    // Odoslanie bežnej správy – USER aj ADMIN
+    @PreAuthorize("hasAnyRole('USER', 'ADMIN')")
     @PostMapping("/send-user")
-    public ResponseEntity<Void> sendUserNotification(@Valid @RequestBody SendNotificationDTO request) {
+    public ResponseEntity<Void> sendUserNotification(
+            @Valid @RequestBody SendNotificationDTO request) {
 
         User sender = userService.getAuthenticatedUserEntity();
         User recipient = userService.getUserById(request.getRecipientId());
